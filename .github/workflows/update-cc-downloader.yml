@@ -19,10 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022
+
       - name: Generate formula
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/update-cc-downloader.py
+
+      - name: Validate formula
+        run: |
+          brew audit --strict commoncrawl/tap/cc-downloader
+          brew install commoncrawl/tap/cc-downloader
+          brew test commoncrawl/tap/cc-downloader
 
       - name: Publish updated formula
         run: |
