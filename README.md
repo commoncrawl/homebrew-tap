@@ -1,20 +1,34 @@
-# Commoncrawl Tap
+# Common Crawl Homebrew Tap
 
-## How do I install packages?
+Official Homebrew tap for software published by the
+[Common Crawl Foundation](https://commoncrawl.org/).
 
-`brew install commoncrawl/tap/<package>`
+## Installation
 
-You can also run `brew tap commoncrawl/tap` and then install by name.
-If a formula and a cask share a name, use `brew install --cask` to select the cask.
+### cc-downloader
 
-Or, in a `brew bundle` `Brewfile`:
+A polite and user-friendly downloader for Common Crawl data.
 
-```ruby
-tap "commoncrawl/tap"
-brew "<formula>"
-cask "<cask>"
+```sh
+brew install commoncrawl/tap/cc-downloader
 ```
 
-## Documentation
+## Upgrading
 
-`brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
+```sh
+brew update
+brew upgrade cc-downloader
+```
+
+## Supported platforms
+
+- macOS (Apple Silicon and Intel)
+- Linux (ARM64 and x86-64)
+
+## Available formulae
+
+| Formula | Source repository |
+| --- | --- |
+| `cc-downloader` | [commoncrawl/cc-downloader](https://github.com/commoncrawl/cc-downloader) |
+
+Formulae are automatically updated following new upstream releases.

@@ -1,0 +1,40 @@
+name: Update cc-downloader
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cc-downloader
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update-cc-downloader.py
+
+      - name: Publish updated formula
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add Formula/cc-downloader.rb
+
+          if git diff --cached --quiet; then
+            echo "Formula is already up to date."
+            exit 0
+          fi
+
+          git commit -m "chore(cc-downloader): update formula"
+          git push
