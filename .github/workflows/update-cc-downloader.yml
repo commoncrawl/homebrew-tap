@@ -17,44 +17,50 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Generate formula
+        id: formula
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/update-cc-downloader.py
-
-      - name: Detect formula changes
-        id: changes
         run: |
+          python3 scripts/update-cc-downloader.py
           if git diff --quiet HEAD -- Formula/cc-downloader.rb; then
+            echo "Formula is already up to date."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
+            cp Formula/cc-downloader.rb "$RUNNER_TEMP/cc-downloader.rb"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up Homebrew
+        if: steps.formula.outputs.changed == 'true'
+        id: homebrew
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022
+        with:
+          token: ${{ github.token }}
+
       - name: Validate formula
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.formula.outputs.changed == 'true'
+        env:
+          TAP_NAME: ${{ steps.homebrew.outputs.tap-name }}
         run: |
-          brew audit --strict commoncrawl/tap/cc-downloader
-          brew install commoncrawl/tap/cc-downloader
-          brew test commoncrawl/tap/cc-downloader
+          test -n "$TAP_NAME"
+          # Homebrew setup replaces the workspace with its own checkout.
+          cp "$RUNNER_TEMP/cc-downloader.rb" Formula/cc-downloader.rb
+          brew audit --strict "$TAP_NAME/cc-downloader"
+          brew install "$TAP_NAME/cc-downloader"
+          brew test "$TAP_NAME/cc-downloader"
 
       - name: Publish updated formula
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.formula.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add Formula/cc-downloader.rb
-
-          if git diff --cached --quiet; then
-            echo "Formula is already up to date."
-            exit 0
-          fi
 
           git commit -m "chore(cc-downloader): update formula"
           git push origin HEAD:main
